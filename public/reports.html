@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TransitOps Reports</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">TransitOps</div>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="vehicles.html">Vehicles</a>
+      <a href="drivers.html">Drivers</a>
+      <a href="trips.html">Trips</a>
+      <a href="maintenance.html">Maintenance</a>
+      <a href="reports.html" class="active">Reports</a>
+    </nav>
+    <button class="btn secondary" id="logoutBtn">Logout</button>
+  </header>
+  <main class="page-shell">
+    <section class="section-header">
+      <div><h1>Reports</h1></div>
+    </section>
+    <div id="error" class="error"></div>
+    <section class="panel">
+      <div class="report-header"><h2>Fuel Efficiency</h2><a class="btn secondary" href="http://localhost:3000/api/reports/export?type=vehicles">Download CSV</a></div>
+      <div class="table-scroll"><table><thead><tr><th>Vehicle</th><th>Distance</th><th>Fuel</th><th>Efficiency</th></tr></thead><tbody id="fuelEfficiencyTable"></tbody></table></div>
+    </section>
+    <section class="panel">
+      <div class="report-header"><h2>Operational Cost</h2><a class="btn secondary" href="http://localhost:3000/api/reports/export?type=fuel">Download CSV</a></div>
+      <div class="table-scroll"><table><thead><tr><th>Vehicle</th><th>Fuel Cost</th><th>Maintenance Cost</th><th>Total Cost</th></tr></thead><tbody id="operationalCostTable"></tbody></table></div>
+    </section>
+    <section class="panel">
+      <div class="report-header"><h2>ROI</h2><a class="btn secondary" href="http://localhost:3000/api/reports/export?type=roi">Download CSV</a></div>
+      <div class="table-scroll"><table><thead><tr><th>Vehicle</th><th>Acquisition</th><th>Total Cost</th><th>ROI</th></tr></thead><tbody id="roiTable"></tbody></table></div>
+    </section>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>

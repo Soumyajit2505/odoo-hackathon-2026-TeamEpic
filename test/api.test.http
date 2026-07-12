@@ -1,0 +1,258 @@
+﻿# TransitOps full API test script
+# Use REST Client extension in VS Code.
+# Run requests in order. The token and IDs are stored automatically.
+
+### 0. Check server status
+# Expected: 200 OK, API is running
+GET http://localhost:3000/
+
+### 1. Create Fleet Manager user
+# Expected: 201 Created or 409 if user already exists
+POST http://localhost:3000/api/auth/signup
+Content-Type: application/json
+
+{
+  "name": "Demo Manager",
+  "email": "demo.fleetmanager@transitops.com",
+  "password": "DemoPassword123!",
+  "roleId": 1
+}
+
+### 2. Login as Fleet Manager
+# Expected: 200 OK, token returned
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "demo.fleetmanager@transitops.com",
+  "password": "DemoPassword123!"
+}
+
+### 3. List all vehicles
+# Expected: 200 OK, returns vehicle list
+GET http://localhost:3000/api/vehicles
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 4. Create vehicle Van-05
+# Expected: 201 Created, returns the new vehicle
+POST http://localhost:3000/api/vehicles
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "registration_number": "Van-05",
+  "name": "Van-05",
+  "type": "Van",
+  "max_load_capacity": 500,
+  "odometer": 5000,
+  "acquisition_cost": 45000,
+  "status": "Available"
+}
+
+### 5. Create driver Alex
+# Expected: 201 Created, returns the new driver
+POST http://localhost:3000/api/drivers
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "name": "Alex",
+  "license_number": "DL-ALEX-001",
+  "license_category": "LMV",
+  "license_expiry": "2030-12-31",
+  "contact_number": "9876501234",
+  "safety_score": 98,
+  "status": "Available"
+}
+
+### 6. Create a trip with cargo 450kg
+# Expected: 201 Created, trip is Draft
+POST http://localhost:3000/api/trips
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "source": "Depot Demo",
+  "destination": "Client Demo",
+  "vehicle_id": 6,
+  "driver_id": 7,
+  "cargo_weight": 450,
+  "planned_distance": 85
+}
+
+### 7. Dispatch the trip
+# Expected: 200 OK, trip status becomes Dispatched
+POST http://localhost:3000/api/trips/{{tripId}}/dispatch
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 8. Check active On Trip vehicles
+# Expected: 200 OK, returned list includes active vehicle
+GET http://localhost:3000/api/vehicles?status=On%20Trip
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 9. Complete the trip
+# Expected: 200 OK, trip status becomes Completed
+POST http://localhost:3000/api/trips/{{tripId}}/complete
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "actual_distance": 88,
+  "fuel_consumed": 12.8
+}
+
+### 10. Fetch dashboard KPIs
+# Expected: 200 OK, counts update after trip completion
+GET http://localhost:3000/api/dashboard/kpis
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 11. Create maintenance log on Van-05
+# Expected: 201 Created, vehicle status becomes In Shop
+POST http://localhost:3000/api/maintenance
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "vehicle_id": {{vehicleId}},
+  "description": "Routine service prep",
+  "cost": 220
+}
+
+### 12. Confirm Van-05 is not available
+# Expected: 200 OK, Available list should not include Van-05
+GET http://localhost:3000/api/vehicles?status=Available
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 13. Close the maintenance log
+# Expected: 200 OK, vehicle returns to Available
+PUT http://localhost:3000/api/maintenance/{{maintenanceId}}/close
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 14. Create invalid trip over capacity
+# Expected: 400 Bad Request, cargo exceeds vehicle capacity
+POST http://localhost:3000/api/trips
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "source": "Depot Test",
+  "destination": "Client Test",
+  "vehicle_id": {{vehicleId}},
+  "driver_id": {{driverId}},
+  "cargo_weight": 9999,
+  "planned_distance": 10
+}
+
+### 15. Create suspended driver
+# Expected: 201 Created, driver status Suspended
+POST http://localhost:3000/api/drivers
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "name": "Sam Suspended",
+  "license_number": "DL-SUSP-001",
+  "license_category": "LMV",
+  "license_expiry": "2030-12-31",
+  "contact_number": "9876500000",
+  "safety_score": 90,
+  "status": "Suspended"
+}
+
+### 16. Create trip with suspended driver
+# Expected: 201 Created, trip is Draft
+POST http://localhost:3000/api/trips
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "source": "Depot Block",
+  "destination": "Client Block",
+  "vehicle_id": {{vehicleId}},
+  "driver_id": {{suspendedDriverId}},
+  "cargo_weight": 100,
+  "planned_distance": 20
+}
+
+### 17. Attempt dispatch with suspended driver
+# Expected: 400 Bad Request, driver is not available
+POST http://localhost:3000/api/trips/{{suspendedTripId}}/dispatch
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 18. Get fuel efficiency report
+# Expected: 200 OK, returns fuel efficiency calculation
+GET http://localhost:3000/api/reports/fuel-efficiency
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 19. Get operational cost report
+# Expected: 200 OK, returns operational cost metrics
+GET http://localhost:3000/api/reports/operational-cost
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 20. Get ROI report
+# Expected: 200 OK, returns ROI metrics
+GET http://localhost:3000/api/reports/roi
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 21. Download vehicle report CSV
+# Expected: 200 OK, content type text/csv
+GET http://localhost:3000/api/reports/export?type=vehicles
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 22. List all drivers
+# Expected: 200 OK, returns driver list
+GET http://localhost:3000/api/drivers
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 23. Update vehicle Van-05
+# Expected: 200 OK, updates and returns the vehicle
+PUT http://localhost:3000/api/vehicles/{{vehicleId}}
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "odometer": 5200,
+  "status": "Available"
+}
+
+### 24. Update driver Alex
+# Expected: 200 OK, updates and returns the driver
+PUT http://localhost:3000/api/drivers/{{driverId}}
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "safety_score": 99,
+  "status": "Available"
+}
+
+### 25. Cancel the suspended trip
+# Expected: 200 OK, trip is cancelled
+POST http://localhost:3000/api/trips/{{suspendedTripId}}/cancel
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+### 26. Create fuel log for Van-05
+# Expected: 201 Created, returns fuel log
+POST http://localhost:3000/api/fuel-logs
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "vehicle_id": {{vehicleId}},
+  "liters": 45,
+  "cost": 120,
+  "log_date": "2026-07-12"
+}
+
+### 27. Create expense for Van-05
+# Expected: 201 Created, returns expense
+POST http://localhost:3000/api/fuel-logs/expense
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZsZWVldCBNYW5hZ2VyIiwiaWF0IjoxNzgzODQ3MTY5LCJleHAiOjE3ODM5MzM1Njl9.APAgoO13DS486tRM5L5ssdfGY748vW8EMIqJuRbCJcg
+
+{
+  "vehicle_id": {{vehicleId}},
+  "type": "Tires",
+  "amount": 300,
+  "expense_date": "2026-07-12"
+}

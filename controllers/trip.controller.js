@@ -2,6 +2,30 @@ const db = require("../config/db");
 const status = require("../constants/status");
 const { validateCargoWeight, validateLicense } = require("../utils/validators");
 
+const listTrips = async (req, res, next) => {
+  try {
+    const { status: statusFilter } = req.query;
+    let query = "SELECT * FROM trips";
+    const conditions = [];
+    const values = [];
+
+    if (statusFilter) {
+      values.push(statusFilter);
+      conditions.push(`status = $${values.length}`);
+    }
+
+    if (conditions.length) {
+      query += ` WHERE ${conditions.join(" AND ")}`;
+    }
+
+    query += " ORDER BY id ASC";
+    const { rows } = await db.query(query, values);
+    res.status(200).json({ success: true, trips: rows });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const createTrip = async (req, res, next) => {
   try {
     const { source, destination, vehicle_id, driver_id, cargo_weight, planned_distance } = req.body;
@@ -103,4 +127,4 @@ const cancelTrip = async (req, res, next) => {
   }
 };
 
-module.exports = { createTrip, dispatchTrip, completeTrip, cancelTrip };
+module.exports = { createTrip, dispatchTrip, completeTrip, cancelTrip, listTrips };

@@ -38,14 +38,6 @@ const initializeDatabase = async () => {
   }
 };
 
-if (process.env.NODE_ENV !== "test") {
-  connect().then((isConnected) => {
-    if (isConnected && process.env.SKIP_DB_INIT !== "true") {
-      initializeDatabase();
-    }
-  });
-}
-
 module.exports = {
   pool,
   query: (text, params) => pool.query(text, params),

@@ -12,6 +12,7 @@ const maintenanceRoutes = require("./routes/maintenance.routes");
 const fuelRoutes = require("./routes/fuel.routes");
 const dashboardRoutes = require("./routes/dashboard.routes");
 const reportRoutes = require("./routes/report.routes");
+const userRoutes = require("./routes/user.routes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
@@ -30,6 +31,7 @@ app.use("/api/fuel-logs", fuelRoutes);
 app.use("/api/expenses", fuelRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/users", userRoutes);
 
 app.get("/", (req, res) => {
   res.status(200).json({ success: true, message: "TransitOps API is Running" });
@@ -38,8 +40,23 @@ app.get("/", (req, res) => {
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
+
 if (require.main === module) {
-  app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));
+  const startServer = async () => {
+    const connected = await db.connect();
+    if (!connected) {
+      console.error("Database connection failed. Exiting.");
+      process.exit(1);
+    }
+
+    if (process.env.SKIP_DB_INIT !== "true") {
+      await db.initializeDatabase();
+    }
+
+    app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));
+  };
+
+  startServer();
 }
 
 module.exports = app;

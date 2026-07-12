@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TransitOps Maintenance</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">TransitOps</div>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="vehicles.html">Vehicles</a>
+      <a href="drivers.html">Drivers</a>
+      <a href="trips.html">Trips</a>
+      <a href="maintenance.html" class="active">Maintenance</a>
+      <a href="reports.html">Reports</a>
+    </nav>
+    <button class="btn secondary" id="logoutBtn">Logout</button>
+  </header>
+  <main class="page-shell">
+    <section class="section-header">
+      <div><h1>Maintenance</h1></div>
+    </section>
+    <div id="error" class="error"></div>
+    <section class="panel">
+      <h2>Create Maintenance Log</h2>
+      <form id="maintenanceForm" class="form-grid">
+        <label>Vehicle<select id="maintenanceVehicle" required></select></label>
+        <label>Description<input type="text" id="maintenanceDescription" required></label>
+        <label>Cost<input type="number" id="maintenanceCost" min="0" step="0.01"></label>
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Create</button>
+        </div>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Maintenance Logs</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Vehicle</th><th>Description</th><th>Cost</th><th>Status</th><th>Created</th><th>Closed</th><th>Actions</th></tr></thead>
+          <tbody id="maintenanceTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/maintenance.js"></script>
+</body>
+</html>

@@ -1,8 +1,9 @@
 const express = require("express");
-const { createTrip, dispatchTrip, completeTrip, cancelTrip } = require("../controllers/trip.controller");
+const { createTrip, dispatchTrip, completeTrip, cancelTrip, listTrips } = require("../controllers/trip.controller");
 const auth = require("../middleware/auth");
 
 const router = express.Router();
+router.get("/", auth, listTrips);
 router.post("/", auth, createTrip);
 router.post("/:id/dispatch", auth, dispatchTrip);
 router.post("/:id/complete", auth, completeTrip);

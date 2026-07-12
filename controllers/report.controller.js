@@ -21,7 +21,7 @@ const getOperationalCost = async (req, res, next) => {
       LEFT JOIN (
         SELECT vehicle_id, SUM(cost) AS maintenance_cost FROM maintenance_logs GROUP BY vehicle_id
       ) m ON m.vehicle_id = v.id
-      GROUP BY v.id, v.name
+      GROUP BY v.id, v.name, m.maintenance_cost
       ORDER BY v.id`);
     res.status(200).json({ success: true, operationalCost: rows });
   } catch (error) {
@@ -38,7 +38,7 @@ const getRoi = async (req, res, next) => {
       LEFT JOIN (
         SELECT vehicle_id, SUM(cost) AS maintenance_cost FROM maintenance_logs GROUP BY vehicle_id
       ) m ON m.vehicle_id = v.id
-      GROUP BY v.id, v.name, v.acquisition_cost`);
+      GROUP BY v.id, v.name, v.acquisition_cost, m.maintenance_cost`);
     const roiRows = rows.map((row) => ({
       ...row,
       roi: Number(row.acquisition_cost) ? ((0 - Number(row.total_cost)) / Number(row.acquisition_cost)) : 0
