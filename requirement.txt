@@ -1,0 +1,134 @@
+===========================================
+TransitOps Backend Requirements
+===========================================
+
+Runtime Requirements
+-------------------------------------------
+Node.js >= 20.x
+PostgreSQL >= 16.x
+Git
+
+
+===========================================
+Production Dependencies
+===========================================
+
+express
+cors
+dotenv
+pg
+bcrypt
+jsonwebtoken
+express-validator
+json2csv
+
+
+===========================================
+Development Dependencies
+===========================================
+
+nodemon
+
+
+===========================================
+Installation
+===========================================
+
+Install production dependencies:
+
+npm install express cors dotenv pg bcrypt jsonwebtoken express-validator json2csv
+
+
+Install development dependencies:
+
+npm install --save-dev nodemon
+
+
+===========================================
+Run Application
+===========================================
+
+Install all dependencies:
+
+npm install
+
+
+Start development server:
+
+npm run dev
+
+
+===========================================
+Environment Configuration
+===========================================
+
+Create a .env file in backend root directory:
+
+
+PORT=3000
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=your_password
+DB_NAME=transitops
+
+JWT_SECRET=TransitOps@2026
+
+
+===========================================
+Database Setup
+===========================================
+
+Execute database schema:
+
+db/schema.sql
+
+
+Insert initial data:
+
+db/seed.sql
+
+
+===========================================
+Project Structure
+===========================================
+
+backend/
+│
+├── db/
+│   ├── schema.sql
+│   └── seed.sql
+│
+├── controllers/
+├── models/
+├── routes/
+├── middleware/
+├── config/
+├── server.js
+├── package.json
+├── .env
+└── README.md
+
+
+===========================================
+API Stack
+===========================================
+
+Backend Framework:
+Express.js
+
+Database:
+PostgreSQL
+
+Authentication:
+JWT + bcrypt
+
+Validation:
+express-validator
+
+Export:
+json2csv
+
+Development:
+nodemon
